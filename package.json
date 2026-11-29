@@ -1,0 +1,30 @@
+{
+  "name": "mylab",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @mylab/api --filter @mylab/web dev",
+    "dev:api": "pnpm --filter @mylab/api dev",
+    "dev:web": "pnpm --filter @mylab/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @mylab/api db:generate",
+    "db:migrate": "pnpm --filter @mylab/api db:migrate",
+    "seed:admin": "pnpm --filter @mylab/api seed:admin"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

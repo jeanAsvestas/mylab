@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "mylab (docker)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "mylab",
+      "Username": "mylab",
+      "SSLMode": "prefer"
+    }
+  }
+}
