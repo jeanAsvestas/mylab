@@ -51,6 +51,41 @@ export interface PublicUser {
   role: Role;
   isActive: boolean;
   mustChangePassword: boolean;
+  /** Set while the account is locked out after failed logins. */
+  lockedUntil: string | null;
   lastLoginAt: string | null;
   createdAt: string;
+}
+
+export interface UserResponse {
+  user: PublicUser;
+}
+
+export interface UsersResponse {
+  users: PublicUser[];
+}
+
+// Admin user management. Passwords are never chosen by the admin: the server generates a
+// one-time temporary password and the user must change it on first login.
+export const createUserRequestSchema = z.object({
+  username: usernameSchema,
+  displayName: displayNameSchema,
+  role: roleSchema.default('user'),
+});
+export type CreateUserRequest = z.input<typeof createUserRequestSchema>;
+
+export const updateUserRequestSchema = z
+  .object({
+    displayName: displayNameSchema.optional(),
+    role: roleSchema.optional(),
+  })
+  .refine((v) => v.displayName !== undefined || v.role !== undefined, {
+    message: 'Nothing to update',
+  });
+export type UpdateUserRequest = z.infer<typeof updateUserRequestSchema>;
+
+export interface TemporaryPasswordResponse {
+  user: PublicUser;
+  /** Shown once; never stored in plain text. */
+  temporaryPassword: string;
 }

@@ -62,4 +62,29 @@ run `docker compose exec postgres createdb -U mylab mylab_test`.
 - Middleware: `requireAuth` (blocks users with a pending password change except on allowed
   routes), `requireRole`, and an Origin/Referer check on all state-changing `/api` requests.
 - Lockout: the account locks for 15 min after 5 consecutive failures. Logins are also rate-limited per IP.
+- Admins never choose passwords for other users. Creating a user or resetting a password
+  generates a 16-character temporary password, shown once, which must be changed at first login.
+  A reset also unlocks the account and signs the user out everywhere.
+- Guards: admins cannot deactivate or reset themselves, and the last active admin cannot be
+  demoted or deactivated (enforced with a transaction-scoped advisory lock).
 - `audit_log` is append-only: a database trigger rejects UPDATE and DELETE.
+
+## API
+
+| Method & path                        | Who       | Notes                                           |
+| ------------------------------------ | --------- | ----------------------------------------------- |
+| `GET /api/health`                    | anyone    | DB connectivity check                           |
+| `POST /api/auth/login`               | anyone    | 401 bad credentials, 423 locked, 429 throttled  |
+| `POST /api/auth/logout`              | anyone    | Revokes the session, clears the cookie          |
+| `GET /api/auth/me`                   | signed in | Also allowed while a password change is pending |
+| `POST /api/auth/change-password`     | signed in | Signs out the user's other sessions             |
+| `GET /api/users`                     | admin     |                                                 |
+| `POST /api/users`                    | admin     | Returns `temporaryPassword` once                |
+| `PATCH /api/users/:id`               | admin     | `displayName`, `role`                           |
+| `POST /api/users/:id/reset-password` | admin     | Returns `temporaryPassword` once                |
+| `POST /api/users/:id/deactivate`     | admin     | Revokes the user's sessions                     |
+| `POST /api/users/:id/reactivate`     | admin     |                                                 |
+| `POST /api/users/:id/unlock`         | admin     | Clears a lockout                                |
+
+Errors are always `{ "error": { "code", "message", "details?" } }`; the codes are in
+`packages/shared/src/errors.ts`.

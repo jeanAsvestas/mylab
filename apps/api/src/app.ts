@@ -7,6 +7,7 @@ import { db } from './db/client';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { originCheck } from './middleware/origin-check';
 import { authRouter } from './routes/auth';
+import { usersRouter } from './routes/users';
 
 export function createApp() {
   const app = express();
@@ -25,6 +26,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/users', usersRouter);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

@@ -81,6 +81,15 @@ export async function revokeSession(sessionId: string, exec: Executor = db): Pro
   await exec.delete(sessions).where(eq(sessions.id, sessionId));
 }
 
+/** Revokes the session behind a raw cookie token; returns its user id if it existed. */
+export async function revokeSessionByToken(token: string): Promise<string | null> {
+  const [row] = await db
+    .delete(sessions)
+    .where(eq(sessions.id, hashSessionToken(token)))
+    .returning({ userId: sessions.userId });
+  return row?.userId ?? null;
+}
+
 /** Revokes every session of a user, optionally keeping the current one. */
 export async function revokeUserSessions(
   userId: string,
